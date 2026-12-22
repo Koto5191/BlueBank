@@ -341,3 +341,23 @@ input[type="number"],input[type="password"]{font-size:19px}
   .theme-toggle{padding:8px 12px}
   .kb-fullscreen-btn{right:calc(108px + env(safe-area-inset-right));padding:8px 10px}
 }
+
+/* ===== はみ出し修正（必ず一番下に置く） ===== */
+/* 中身が長いとき、背景の白いカードから飛び出さないようにする */
+html,body{height:auto;min-height:100%}
+body{display:block;overflow-x:hidden}
+/* これがあると、設定画面が画面の中央ではなくカードの中央に出てしまう */
+.card{backdrop-filter:none;-webkit-backdrop-filter:none}
+/* 上の2つのボタンは左右に分ける */
+.kb-fullscreen-btn{left:max(16px,env(safe-area-inset-left));right:auto}
+/* カードの中の文字は、カードの幅に合わせて縮める */
+.card-illust,.kb-card{container-type:inline-size;max-width:360px}
+.kb-card{padding:6cqw 7cqw}
+.kb-bank{font-size:6cqw;white-space:nowrap}
+.kb-wave{font-size:6cqw}
+.kb-chip{width:15cqw;height:11cqw}
+.kb-number{font-size:5.4cqw;letter-spacing:.1em;white-space:nowrap}
+.kb-holder{font-size:3.8cqw;gap:8px}
+.kb-holder span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+/* 大きい金額は省略せず、小さめにして折り返す */
+.balance,.loan-balance{font-size:clamp(28px,9vw,42px);white-space:normal;overflow:visible;overflow-wrap:anywhere}
