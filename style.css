@@ -361,3 +361,19 @@ body{display:block;overflow-x:hidden}
 .kb-holder span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 /* 大きい金額は省略せず、小さめにして折り返す */
 .balance,.loan-balance{font-size:clamp(28px,9vw,42px);white-space:normal;overflow:visible;overflow-wrap:anywhere}
+
+/* ===== iPhone向けの最適化 ===== */
+button,.kb-card,.kb-file{touch-action:manipulation;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+/* 指で操作する端末：タップ後に浮いたまま残るのを防ぎ、動きを軽くする */
+@media (hover:none){
+  button:hover,.withdraw:hover,.kb-file:hover,.history-list li:hover{transform:none;filter:none}
+  .deposit:hover::after,.unlock-btn:hover::after{left:-80%}
+  body{animation:none}
+  body::before,body::after{animation:none}
+  input:focus{transform:none}
+  button:active{transform:scale(.96);filter:brightness(.95)}
+}
+/* 設定画面のスクロールが、後ろの画面に伝わらないようにする */
+.kb-settings{overscroll-behavior:contain}
+/* 履歴は内側でスクロールさせず、画面全体で自然にスクロール */
+@media (max-width:600px){.history-list{max-height:none;overflow:visible}}
