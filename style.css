@@ -377,3 +377,7 @@ button,.kb-card,.kb-file{touch-action:manipulation;-webkit-user-select:none;user
 .kb-settings{overscroll-behavior:contain}
 /* 履歴は内側でスクロールさせず、画面全体で自然にスクロール */
 @media (max-width:600px){.history-list{max-height:none;overflow:visible}}
+
+/* iPhoneのSafariでも確実に表示されるように、ずらし・アニメーションを使わず中央に置く */
+.kb-settings,.kb-settings.open{inset:0;margin:auto;transform:none;animation:none;
+  height:fit-content;height:-webkit-fit-content;z-index:9999}

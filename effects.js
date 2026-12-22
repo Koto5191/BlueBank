@@ -142,7 +142,7 @@ kbReady(function initKbSettings() {
   const btn = document.createElement("button");
   btn.className = "kb-custom-btn";
   btn.type = "button";
-  btn.textContent = "⚙️ カード設定";
+  btn.textContent = "⚙️ カード設定 v6";
   wrap.after(btn);
 
   const panel = document.createElement("div");
@@ -182,7 +182,7 @@ kbReady(function initKbSettings() {
     '<label class="kb-check"><input type="checkbox" id="kb-shine" checked> 光が横切るエフェクト</label>' +
     '<button type="button" class="kb-reset" id="kb-reset">初期デザインに戻す</button>' +
     '<button type="button" class="unlock-btn" id="kb-done" style="margin-top:12px">完了</button>';
-  btn.after(panel);
+  document.body.appendChild(panel); // カードの外に置くと、iPhoneでも画面の中央に出る
 
   const $ = (id) => panel.querySelector(id);
   $("#kb-name").value = state.name;
