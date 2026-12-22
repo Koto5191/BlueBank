@@ -132,7 +132,8 @@ kbReady(function initKbSettings() {
     { id: "mono",    label: "🖤 モノクロ",     c1: "#111827", c2: "#6b7280", pattern: "pattern-stripes", bg: ["#9ca3af", "#374151", "#111827"], accent: "#374151" },
     { id: "photo",   label: "🐶 写真メイン",   c1: "#2563eb", c2: "#7c3aed", pattern: "", photo: "card1.jpg", bg: ["#00c2ff", "#2563eb", "#7c3aed"], accent: "#2563eb" }
   ];
-  const saved = JSON.parse(localStorage.getItem("kbCardCustom") || "{}");
+  let saved = {};
+  try { saved = JSON.parse(localStorage.getItem("kbCardCustom") || "{}"); } catch (e) { saved = {}; }
   const state = Object.assign(
     { name: "BLUE", last4: "2026", c1: "", c2: "", pattern: "", shine: true, photo: "card1.jpg", theme: "" },
     saved
@@ -171,7 +172,7 @@ kbReady(function initKbSettings() {
     '</select>' +
     '<label>カードの写真</label><input type="file" id="kb-photo" accept="image/*">' +
     '<div class="kb-colors" style="margin-top:8px">' +
-      '<button type="button" class="kb-reset" id="kb-photo-card1" style="margin-top:0">card1.jpgを使う</button>' +
+      '<button type="button" class="kb-reset" id="kb-photo-card1" style="margin-top:0">デフォルト画像を使う</button>' +
       '<button type="button" class="kb-reset" id="kb-photo-none" style="margin-top:0">写真なし</button>' +
     '</div>' +
     '<label class="kb-check"><input type="checkbox" id="kb-shine" checked> 光が横切るエフェクト</label>' +
@@ -222,10 +223,13 @@ kbReady(function initKbSettings() {
       document.body.style.setProperty("--bg2", theme.bg[1]);
       document.body.style.setProperty("--bg3", theme.bg[2]);
       document.body.style.setProperty("--accent", theme.accent);
+      document.body.style.setProperty("--accent2", theme.c1);
+      document.body.style.setProperty("--deposit-bg",
+        `linear-gradient(135deg,${theme.c1},${theme.c2})`);
     }
     panel.querySelectorAll(".kb-theme").forEach((el) =>
       el.classList.toggle("selected", el.dataset.theme === state.theme));
-    localStorage.setItem("kbCardCustom", JSON.stringify(state));
+    try { localStorage.setItem("kbCardCustom", JSON.stringify(state)); } catch (e) {}
   }
   apply();
 
@@ -234,17 +238,46 @@ kbReady(function initKbSettings() {
   $("#kb-close").addEventListener("click", closeSettings);
   $("#kb-done").addEventListener("click", closeSettings);
   document.addEventListener("keydown", (e) => { if (e.key === "Escape") closeSettings(); });
+  // 設定画面の外側を押したら閉じる（後ろのボタンは押されないようにする）
+  document.addEventListener("click", (e) => {
+    if (!panel.classList.contains("open")) return;
+    if (panel.contains(e.target) || btn.contains(e.target)) return;
+    e.preventDefault(); e.stopPropagation();
+    closeSettings();
+  }, true);
+
+  function selectTheme(t, sparkle) {
+    state.theme = t.id;
+    state.c1 = t.c1; state.c2 = t.c2; state.pattern = t.pattern;
+    if (t.photo) {
+      state.photo = state.photoBackup || t.photo;
+    } else {
+      // 写真テーマ以外は写真を外して、テーマの色をそのまま見せる
+      // （自分で選んだ写真は消さずに取っておく）
+      if (state.photo && state.photo.startsWith("data:")) state.photoBackup = state.photo;
+      state.photo = "";
+    }
+    $("#kb-c1").value = t.c1; $("#kb-c2").value = t.c2;
+    $("#kb-pattern").value = t.pattern;
+    apply();
+    if (sparkle) sparkleBurst(innerWidth / 2, 220);
+  }
   panel.querySelectorAll(".kb-theme").forEach((el) =>
-    el.addEventListener("click", () => {
-      const t = THEMES.find((x) => x.id === el.dataset.theme);
-      state.theme = t.id;
-      state.c1 = t.c1; state.c2 = t.c2; state.pattern = t.pattern;
-      if (t.photo) state.photo = t.photo;
-      $("#kb-c1").value = t.c1; $("#kb-c2").value = t.c2;
-      $("#kb-pattern").value = t.pattern;
-      apply(); sparkleBurst(innerWidth / 2, 220);
-    })
+    el.addEventListener("click", () =>
+      selectTheme(THEMES.find((x) => x.id === el.dataset.theme), true))
   );
+  // 矢印ボタンとカードのタップでもテーマを切り替えられるようにする
+  // （写真やカスタム色があると、元のデザイン切替は見た目が変わらなかったため）
+  function cycleTheme(dir) {
+    const i = THEMES.findIndex((t) => t.id === state.theme);
+    const next = i === -1
+      ? (dir > 0 ? 0 : THEMES.length - 1)
+      : (i + dir + THEMES.length) % THEMES.length;
+    card.classList.remove("flip"); void card.offsetWidth; card.classList.add("flip");
+    selectTheme(THEMES[next], false);
+  }
+  window.prevIllust = () => cycleTheme(-1);
+  window.nextIllust = () => cycleTheme(1);
   $("#kb-name").addEventListener("input", (e) => { state.name = e.target.value.toUpperCase(); apply(); });
   $("#kb-last4").addEventListener("input", (e) => {
     state.last4 = e.target.value.replace(/\D/g, "").slice(0, 4);
@@ -282,10 +315,22 @@ kbReady(function initKbSettings() {
     img.src = URL.createObjectURL(file);
   });
   $("#kb-reset").addEventListener("click", () => {
-    Object.assign(state, { name: "BLUE", last4: "2026", c1: "", c2: "", pattern: "", shine: true, photo: "card1.jpg", theme: "" });
-    ["--bg1", "--bg2", "--bg3", "--accent"].forEach((v) => document.body.style.removeProperty(v));
+    Object.assign(state, { name: "BLUE", last4: "2026", c1: "", c2: "", pattern: "", shine: true, photo: "card1.jpg", photoBackup: "", theme: "" });
+    ["--bg1", "--bg2", "--bg3", "--accent", "--accent2", "--deposit-bg"]
+      .forEach((v) => document.body.style.removeProperty(v));
     $("#kb-name").value = state.name; $("#kb-last4").value = state.last4;
+    $("#kb-c1").value = "#06b6d4"; $("#kb-c2").value = "#7c3aed";
+    $("#kb-photo").value = "";
     $("#kb-pattern").value = ""; $("#kb-shine").checked = true;
     apply();
   });
+});
+
+/* ===== 最初に開いたときは「通常」画面から =====
+   前回開いていた口座（貯金・Koto）ではなく、毎回「通常」を表示します。 */
+kbReady(function initKbStartNormal() {
+  localStorage.setItem("currentAccount", "normal");
+  try {
+    if (typeof switchAccount === "function") switchAccount("normal");
+  } catch (e) { /* 本体の読み込み前でも、上の保存で通常になります */ }
 });
