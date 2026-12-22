@@ -6,6 +6,15 @@
 // 背景はCSSのアニメーションに任せる（JSの単色背景で上書きしない）
 window.applyBackground = function () {};
 
+// scriptタグがどこにあっても、HTMLが読み終わってから初期化する
+function kbReady(fn) {
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", fn);
+  } else {
+    fn();
+  }
+}
+
 // ボタンの波紋 + 入金/返済でキラキラ
 document.addEventListener("click", (e) => {
   const btn = e.target.closest("button");
@@ -43,9 +52,9 @@ function sparkleBurst(x, y) {
 
 // card1.png〜4.png の代わりに、CSSで描くホログラムカードに差し替える
 // （HTMLはそのまま。矢印ボタンもそのまま使えます）
-(function () {
+kbReady(function initKbCard() {
   const img = document.getElementById("card-illust");
-  if (!img) return;
+  if (!img || img.classList.contains("kb-card")) return;
 
   const card = document.createElement("div");
   card.id = "card-illust";
@@ -83,9 +92,10 @@ function sparkleBurst(x, y) {
       `rotateY(${px * 16}deg) rotateX(${-py * 13}deg) scale(1.03)`;
   });
   card.addEventListener("pointerleave", () => { card.style.transform = ""; });
-})();
+});
 
 // パスワードを間違えたらロック画面が震える
+kbReady(function initKbShake() {
 const errorBox = document.getElementById("password-error");
 if (errorBox) {
   new MutationObserver(() => {
@@ -96,14 +106,15 @@ if (errorBox) {
     lock.classList.add("shake");
   }).observe(errorBox, { childList: true, characterData: true, subtree: true });
 }
+});
 
-/* ===== カードを自分でカスタマイズ =====
-   名前・下4桁・色（プリセット/自由）・模様・光の有無。
+/* ===== カード設定画面 =====
+   テーマ・名前・下4桁・色・模様・写真・光の有無。
    設定は localStorage に保存されるので、次に開いてもそのまま。 */
-(function () {
+kbReady(function initKbSettings() {
   const card = document.querySelector(".kb-card");
   const wrap = document.querySelector(".card-illust-wrap");
-  if (!card || !wrap) return;
+  if (!card || !wrap || document.querySelector(".kb-custom-btn")) return;
 
   const PRESETS = [
     ["#06b6d4", "#7c3aed"], ["#312e81", "#db2777"], ["#059669", "#22d3ee"],
@@ -277,4 +288,4 @@ if (errorBox) {
     $("#kb-pattern").value = ""; $("#kb-shine").checked = true;
     apply();
   });
-})();
+});
