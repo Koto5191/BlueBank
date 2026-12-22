@@ -170,7 +170,11 @@ kbReady(function initKbSettings() {
       '<option value="">なし</option><option value="pattern-stars">星空</option>' +
       '<option value="pattern-stripes">ストライプ</option><option value="pattern-dots">ドット</option>' +
     '</select>' +
-    '<label>カードの写真</label><input type="file" id="kb-photo" accept="image/*">' +
+    '<label>カードの写真</label>' +
+    '<label class="kb-file" for="kb-photo"><span class="kb-file-icon">🖼️</span>' +
+    '<span class="kb-file-text"><strong>写真を選ぶ</strong><small id="kb-file-name">タップして画像を選択</small></span>' +
+    '<span class="kb-file-arrow">›</span></label>' +
+    '<input type="file" id="kb-photo" accept="image/*" hidden>' +
     '<div class="kb-colors" style="margin-top:8px">' +
       '<button type="button" class="kb-reset" id="kb-photo-card1" style="margin-top:0">デフォルト画像を使う</button>' +
       '<button type="button" class="kb-reset" id="kb-photo-none" style="margin-top:0">写真なし</button>' +
@@ -300,6 +304,7 @@ kbReady(function initKbSettings() {
   $("#kb-photo").addEventListener("change", (e) => {
     const file = e.target.files[0];
     if (!file) return;
+    $("#kb-file-name").textContent = file.name;
     const img = new Image();
     img.onload = () => {
       // 保存できるサイズに縮小してから localStorage へ
@@ -333,4 +338,56 @@ kbReady(function initKbStartNormal() {
   try {
     if (typeof switchAccount === "function") switchAccount("normal");
   } catch (e) { /* 本体の読み込み前でも、上の保存で通常になります */ }
+});
+
+/* ===== 全画面 / ホーム画面に追加 =====
+   iPhoneのSafariでは、サイト側からタブやアドレスバーを消すことはできません。
+   ホーム画面に追加して、そこから開くとタブなしの全画面アプリになります。 */
+kbReady(function initKbFullscreen() {
+  const cardEl = document.querySelector(".card");
+  if (!cardEl || document.querySelector(".kb-fullscreen-btn")) return;
+
+  const isStandalone =
+    window.navigator.standalone === true ||
+    window.matchMedia("(display-mode: fullscreen)").matches ||
+    window.matchMedia("(display-mode: standalone)").matches;
+  if (isStandalone) return; // すでにアプリとして開いている
+
+  const isIOS = /iPhone|iPad|iPod/.test(navigator.userAgent);
+  const btn = document.createElement("button");
+  btn.className = "kb-fullscreen-btn";
+  btn.type = "button";
+  btn.textContent = isIOS ? "📱 アプリ化" : "⛶ 全画面";
+  cardEl.appendChild(btn);
+
+  const guide = document.createElement("div");
+  guide.className = "kb-custom kb-settings kb-guide";
+  guide.innerHTML =
+    '<div class="kb-settings-head"><h2>📱 アプリとして開く</h2>' +
+    '<button type="button" class="kb-close" aria-label="閉じる">✕</button></div>' +
+    '<ol class="kb-guide-steps">' +
+    '<li>Safariの下（または上）の<strong>共有ボタン</strong>を押す</li>' +
+    '<li><strong>「ホーム画面に追加」</strong>を選ぶ</li>' +
+    '<li>右上の<strong>「追加」</strong>を押す</li>' +
+    '<li>ホーム画面の<strong>KotokiBankアイコン</strong>から開く</li></ol>' +
+    '<p class="kb-guide-note">そうすると、Safariのタブやアドレスバーが出ない全画面で開きます。</p>' +
+    '<button type="button" class="unlock-btn">わかりました</button>';
+  document.body.appendChild(guide);
+  const closeGuide = () => guide.classList.remove("open");
+  guide.querySelector(".kb-close").addEventListener("click", closeGuide);
+  guide.querySelector(".unlock-btn").addEventListener("click", closeGuide);
+  guide.addEventListener("click", (e) => { if (e.target === guide) closeGuide(); });
+
+  btn.addEventListener("click", async () => {
+    if (isIOS) { guide.classList.add("open"); return; }
+    try {
+      if (document.fullscreenElement) await document.exitFullscreen();
+      else await document.documentElement.requestFullscreen();
+    } catch (e) {
+      guide.classList.add("open");
+    }
+  });
+  document.addEventListener("fullscreenchange", () => {
+    btn.textContent = document.fullscreenElement ? "⛶ 戻す" : "⛶ 全画面";
+  });
 });
