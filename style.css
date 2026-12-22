@@ -240,3 +240,7 @@ body.dark .card{box-shadow:0 30px 70px rgba(0,0,0,.75),0 0 0 1px rgba(125,211,25
 .kb-reset{width:100%;min-height:50px;margin-top:16px;border-radius:14px;border:2px solid var(--input-border);
   background:transparent;color:var(--text-muted);font:inherit;font-weight:800;cursor:pointer;transition:.18s}
 .kb-reset:hover{border-color:#ef4444;color:#ef4444}
+
+.kb-custom input[type="file"]{width:100%;min-height:50px;padding:11px 14px;border-radius:13px;border:2px dashed var(--input-border);
+  background:var(--input-bg);color:var(--text-muted);font:inherit;font-size:14px;font-weight:700;cursor:pointer}
+.kb-card{text-shadow:0 1px 8px rgba(0,0,0,.35)}

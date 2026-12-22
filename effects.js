@@ -59,7 +59,13 @@ function sparkleBurst(x, y) {
 
   let design = Number(localStorage.getItem("illustIndex") || 0) % 4;
   function applyDesign(flip) {
-    card.className = "kb-card design-" + (design + 1) + (flip ? " flip" : "");
+    // カスタマイズで付けた模様・光オフのクラスは、デザイン切替でも消さない
+    const keep = [...card.classList].filter(
+      (c) => c.startsWith("pattern-") || c === "no-shine"
+    );
+    card.className =
+      "kb-card design-" + (design + 1) + (flip ? " flip" : "") +
+      (keep.length ? " " + keep.join(" ") : "");
     localStorage.setItem("illustIndex", design);
   }
   applyDesign(false);
@@ -106,7 +112,7 @@ if (errorBox) {
   ];
   const saved = JSON.parse(localStorage.getItem("kbCardCustom") || "{}");
   const state = Object.assign(
-    { name: "BLUE", last4: "2026", c1: "", c2: "", pattern: "", shine: true },
+    { name: "BLUE", last4: "2026", c1: "", c2: "", pattern: "", shine: true, photo: "card1.jpg" },
     saved
   );
 
@@ -133,6 +139,11 @@ if (errorBox) {
       '<option value="">なし</option><option value="pattern-stars">星空</option>' +
       '<option value="pattern-stripes">ストライプ</option><option value="pattern-dots">ドット</option>' +
     '</select>' +
+    '<label>カードの写真</label><input type="file" id="kb-photo" accept="image/*">' +
+    '<div class="kb-colors" style="margin-top:8px">' +
+      '<button type="button" class="kb-reset" id="kb-photo-card1" style="margin-top:0">card1.jpgを使う</button>' +
+      '<button type="button" class="kb-reset" id="kb-photo-none" style="margin-top:0">写真なし</button>' +
+    '</div>' +
     '<label class="kb-check"><input type="checkbox" id="kb-shine" checked> 光が横切るエフェクト</label>' +
     '<button type="button" class="kb-reset" id="kb-reset">初期デザインに戻す</button>';
   btn.after(panel);
@@ -154,12 +165,26 @@ if (errorBox) {
       "pattern-stripes": "repeating-linear-gradient(45deg,rgba(255,255,255,.16) 0 10px,transparent 10px 24px)",
       "pattern-dots": "radial-gradient(rgba(255,255,255,.35) 5px,transparent 6px)"
     };
-    const layers = [];
-    if (state.pattern) layers.push(PATTERNS[state.pattern]);
-    if (state.c1 && state.c2) layers.push(`linear-gradient(135deg, ${state.c1}, ${state.c2})`);
+    const rgba = (hex, a) => {
+      const n = parseInt(hex.slice(1), 16);
+      return `rgba(${(n >> 16) & 255},${(n >> 8) & 255},${n & 255},${a})`;
+    };
+    const layers = [], sizes = [];
+    if (state.pattern) { layers.push(PATTERNS[state.pattern]); sizes.push(state.pattern === "pattern-dots" ? "30px 30px" : "46px 46px"); }
+    if (state.photo) {
+      // 写真の上に、色をうっすら重ねる（色未設定なら青〜紫）
+      const c1 = state.c1 || "#2563eb", c2 = state.c2 || "#7c3aed";
+      layers.push(`linear-gradient(135deg, ${rgba(c1, .38)}, ${rgba(c2, .38)})`);
+      sizes.push("cover");
+      layers.push(`url("${state.photo}")`);
+      sizes.push("cover");
+    } else if (state.c1 && state.c2) {
+      layers.push(`linear-gradient(135deg, ${state.c1}, ${state.c2})`);
+      sizes.push("cover");
+    }
     card.style.backgroundImage = layers.join(",");
-    card.style.backgroundSize = state.pattern === "pattern-dots" ? "30px 30px,cover"
-      : state.pattern === "pattern-stars" ? "46px 46px,cover" : "";
+    card.style.backgroundSize = sizes.join(",");
+    card.style.backgroundPosition = "center 32%";
     card.classList.remove("pattern-stars", "pattern-stripes", "pattern-dots");
     if (state.pattern) card.classList.add(state.pattern);
     card.classList.toggle("no-shine", !state.shine);
@@ -185,8 +210,27 @@ if (errorBox) {
   $("#kb-c2").addEventListener("input", (e) => { state.c2 = e.target.value; if (!state.c1) state.c1 = $("#kb-c1").value; apply(); });
   $("#kb-pattern").addEventListener("change", (e) => { state.pattern = e.target.value; apply(); });
   $("#kb-shine").addEventListener("change", (e) => { state.shine = e.target.checked; apply(); });
+  $("#kb-photo-card1").addEventListener("click", () => { state.photo = "card1.jpg"; apply(); });
+  $("#kb-photo-none").addEventListener("click", () => { state.photo = ""; apply(); });
+  $("#kb-photo").addEventListener("change", (e) => {
+    const file = e.target.files[0];
+    if (!file) return;
+    const img = new Image();
+    img.onload = () => {
+      // 保存できるサイズに縮小してから localStorage へ
+      const scale = Math.min(1, 800 / img.width);
+      const canvas = document.createElement("canvas");
+      canvas.width = Math.round(img.width * scale);
+      canvas.height = Math.round(img.height * scale);
+      canvas.getContext("2d").drawImage(img, 0, 0, canvas.width, canvas.height);
+      state.photo = canvas.toDataURL("image/jpeg", 0.82);
+      URL.revokeObjectURL(img.src);
+      apply();
+    };
+    img.src = URL.createObjectURL(file);
+  });
   $("#kb-reset").addEventListener("click", () => {
-    Object.assign(state, { name: "BLUE", last4: "2026", c1: "", c2: "", pattern: "", shine: true });
+    Object.assign(state, { name: "BLUE", last4: "2026", c1: "", c2: "", pattern: "", shine: true, photo: "card1.jpg" });
     $("#kb-name").value = state.name; $("#kb-last4").value = state.last4;
     $("#kb-pattern").value = ""; $("#kb-shine").checked = true;
     apply();
