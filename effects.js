@@ -110,21 +110,40 @@ if (errorBox) {
     ["#ea580c", "#f59e0b"], ["#111827", "#6b7280"], ["#be123c", "#fb7185"],
     ["#0ea5e9", "#a3e635"], ["#facc15", "#f97316"]
   ];
+  // テーマ一覧：カードの色・模様と、画面全体の色がまとめて変わります
+  const THEMES = [
+    { id: "ocean",   label: "🌊 オーシャン",   c1: "#06b6d4", c2: "#2563eb", pattern: "",                bg: ["#00c2ff", "#2563eb", "#7c3aed"], accent: "#2563eb" },
+    { id: "galaxy",  label: "🌌 ギャラクシー", c1: "#312e81", c2: "#db2777", pattern: "pattern-stars",   bg: ["#1e1b4b", "#6d28d9", "#db2777"], accent: "#7c3aed" },
+    { id: "sakura",  label: "🌸 さくら",       c1: "#f9a8d4", c2: "#e11d48", pattern: "pattern-dots",    bg: ["#fbcfe8", "#f472b6", "#e11d48"], accent: "#e11d48" },
+    { id: "mint",    label: "🌿 ミント",       c1: "#059669", c2: "#22d3ee", pattern: "",                bg: ["#6ee7b7", "#059669", "#0891b2"], accent: "#059669" },
+    { id: "sunset",  label: "🌇 サンセット",   c1: "#ea580c", c2: "#f59e0b", pattern: "pattern-stripes", bg: ["#fdba74", "#ea580c", "#be123c"], accent: "#ea580c" },
+    { id: "gold",    label: "👑 ゴールド",     c1: "#92400e", c2: "#facc15", pattern: "",                bg: ["#fde68a", "#d97706", "#78350f"], accent: "#d97706" },
+    { id: "mono",    label: "🖤 モノクロ",     c1: "#111827", c2: "#6b7280", pattern: "pattern-stripes", bg: ["#9ca3af", "#374151", "#111827"], accent: "#374151" },
+    { id: "photo",   label: "🐶 写真メイン",   c1: "#2563eb", c2: "#7c3aed", pattern: "", photo: "card1.jpg", bg: ["#00c2ff", "#2563eb", "#7c3aed"], accent: "#2563eb" }
+  ];
   const saved = JSON.parse(localStorage.getItem("kbCardCustom") || "{}");
   const state = Object.assign(
-    { name: "BLUE", last4: "2026", c1: "", c2: "", pattern: "", shine: true, photo: "card1.jpg" },
+    { name: "BLUE", last4: "2026", c1: "", c2: "", pattern: "", shine: true, photo: "card1.jpg", theme: "" },
     saved
   );
 
   const btn = document.createElement("button");
   btn.className = "kb-custom-btn";
   btn.type = "button";
-  btn.textContent = "🎨 カードをカスタマイズ";
+  btn.textContent = "⚙️ カード設定";
   wrap.after(btn);
 
   const panel = document.createElement("div");
-  panel.className = "kb-custom";
+  panel.className = "kb-custom kb-settings";
   panel.innerHTML =
+    '<div class="kb-settings-head"><h2>⚙️ カード設定</h2>' +
+    '<button type="button" class="kb-close" id="kb-close" aria-label="閉じる">✕</button></div>' +
+    '<label>テーマ</label><div class="kb-themes">' +
+      THEMES.map((t) =>
+        `<button type="button" class="kb-theme" data-theme="${t.id}">` +
+        `<span class="kb-theme-card" style="background:linear-gradient(135deg,${t.c1},${t.c2})"></span>${t.label}</button>`
+      ).join("") +
+    '</div>' +
     '<label>名前</label><input type="text" id="kb-name" maxlength="18" placeholder="BLUE">' +
     '<label>カード番号の下4桁</label><input type="text" id="kb-last4" maxlength="4" inputmode="numeric" placeholder="2026">' +
     '<label>色のプリセット</label><div class="kb-swatches">' +
@@ -145,7 +164,8 @@ if (errorBox) {
       '<button type="button" class="kb-reset" id="kb-photo-none" style="margin-top:0">写真なし</button>' +
     '</div>' +
     '<label class="kb-check"><input type="checkbox" id="kb-shine" checked> 光が横切るエフェクト</label>' +
-    '<button type="button" class="kb-reset" id="kb-reset">初期デザインに戻す</button>';
+    '<button type="button" class="kb-reset" id="kb-reset">初期デザインに戻す</button>' +
+    '<button type="button" class="unlock-btn" id="kb-done" style="margin-top:12px">完了</button>';
   btn.after(panel);
 
   const $ = (id) => panel.querySelector(id);
@@ -160,17 +180,13 @@ if (errorBox) {
     card.querySelector(".kb-holder span").textContent = state.name || "BLUE";
     card.querySelector(".kb-number").textContent =
       "•••• •••• •••• " + (state.last4 || "2026");
-    const PATTERNS = {
-      "pattern-stars": "radial-gradient(rgba(255,255,255,.9) 1.2px,transparent 1.6px)",
-      "pattern-stripes": "repeating-linear-gradient(45deg,rgba(255,255,255,.16) 0 10px,transparent 10px 24px)",
-      "pattern-dots": "radial-gradient(rgba(255,255,255,.35) 5px,transparent 6px)"
-    };
+    // 模様はCSSの ::after オーバーレイで重ねる（背景に混ぜると、
+    // 写真・色なしのときにカードのグラデーションが消えてしまうため）
     const rgba = (hex, a) => {
       const n = parseInt(hex.slice(1), 16);
       return `rgba(${(n >> 16) & 255},${(n >> 8) & 255},${n & 255},${a})`;
     };
     const layers = [], sizes = [];
-    if (state.pattern) { layers.push(PATTERNS[state.pattern]); sizes.push(state.pattern === "pattern-dots" ? "30px 30px" : "46px 46px"); }
     if (state.photo) {
       // 写真の上に、色をうっすら重ねる（色未設定なら青〜紫）
       const c1 = state.c1 || "#2563eb", c2 = state.c2 || "#7c3aed";
@@ -188,11 +204,36 @@ if (errorBox) {
     card.classList.remove("pattern-stars", "pattern-stripes", "pattern-dots");
     if (state.pattern) card.classList.add(state.pattern);
     card.classList.toggle("no-shine", !state.shine);
+    // テーマで画面全体の色も変える
+    const theme = THEMES.find((t) => t.id === state.theme);
+    if (theme) {
+      document.body.style.setProperty("--bg1", theme.bg[0]);
+      document.body.style.setProperty("--bg2", theme.bg[1]);
+      document.body.style.setProperty("--bg3", theme.bg[2]);
+      document.body.style.setProperty("--accent", theme.accent);
+    }
+    panel.querySelectorAll(".kb-theme").forEach((el) =>
+      el.classList.toggle("selected", el.dataset.theme === state.theme));
     localStorage.setItem("kbCardCustom", JSON.stringify(state));
   }
   apply();
 
-  btn.addEventListener("click", () => panel.classList.toggle("open"));
+  btn.addEventListener("click", () => panel.classList.add("open"));
+  const closeSettings = () => panel.classList.remove("open");
+  $("#kb-close").addEventListener("click", closeSettings);
+  $("#kb-done").addEventListener("click", closeSettings);
+  document.addEventListener("keydown", (e) => { if (e.key === "Escape") closeSettings(); });
+  panel.querySelectorAll(".kb-theme").forEach((el) =>
+    el.addEventListener("click", () => {
+      const t = THEMES.find((x) => x.id === el.dataset.theme);
+      state.theme = t.id;
+      state.c1 = t.c1; state.c2 = t.c2; state.pattern = t.pattern;
+      if (t.photo) state.photo = t.photo;
+      $("#kb-c1").value = t.c1; $("#kb-c2").value = t.c2;
+      $("#kb-pattern").value = t.pattern;
+      apply(); sparkleBurst(innerWidth / 2, 220);
+    })
+  );
   $("#kb-name").addEventListener("input", (e) => { state.name = e.target.value.toUpperCase(); apply(); });
   $("#kb-last4").addEventListener("input", (e) => {
     state.last4 = e.target.value.replace(/\D/g, "").slice(0, 4);
@@ -230,7 +271,8 @@ if (errorBox) {
     img.src = URL.createObjectURL(file);
   });
   $("#kb-reset").addEventListener("click", () => {
-    Object.assign(state, { name: "BLUE", last4: "2026", c1: "", c2: "", pattern: "", shine: true, photo: "card1.jpg" });
+    Object.assign(state, { name: "BLUE", last4: "2026", c1: "", c2: "", pattern: "", shine: true, photo: "card1.jpg", theme: "" });
+    ["--bg1", "--bg2", "--bg3", "--accent"].forEach((v) => document.body.style.removeProperty(v));
     $("#kb-name").value = state.name; $("#kb-last4").value = state.last4;
     $("#kb-pattern").value = ""; $("#kb-shine").checked = true;
     apply();

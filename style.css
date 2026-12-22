@@ -210,9 +210,11 @@ body.dark .card{box-shadow:0 30px 70px rgba(0,0,0,.75),0 0 0 1px rgba(125,211,25
 .balance{filter:drop-shadow(0 4px 16px rgba(56,189,248,.35))}
 
 /* カードの模様 */
-.kb-card.pattern-stars{background-image:radial-gradient(rgba(255,255,255,.9) 1.2px,transparent 1.6px),radial-gradient(rgba(255,255,255,.6) 1px,transparent 1.4px);background-size:46px 46px,30px 30px;background-position:0 0,14px 18px}
-.kb-card.pattern-stripes{background-image:repeating-linear-gradient(45deg,rgba(255,255,255,.16) 0 10px,transparent 10px 24px)}
-.kb-card.pattern-dots{background-image:radial-gradient(rgba(255,255,255,.35) 5px,transparent 6px);background-size:30px 30px}
+/* 模様は ::after で重ねる（背景そのものを置き換えると、色・写真なしのときにカードの色が消えるため） */
+.kb-card.pattern-stars::after,.kb-card.pattern-stripes::after,.kb-card.pattern-dots::after{inset:0;width:auto;height:auto;border-radius:0}
+.kb-card.pattern-stars::after{background-image:radial-gradient(rgba(255,255,255,.9) 1.2px,transparent 1.6px),radial-gradient(rgba(255,255,255,.6) 1px,transparent 1.4px);background-size:46px 46px,30px 30px;background-position:0 0,14px 18px}
+.kb-card.pattern-stripes::after{background-image:repeating-linear-gradient(45deg,rgba(255,255,255,.16) 0 10px,transparent 10px 24px)}
+.kb-card.pattern-dots::after{background-image:radial-gradient(rgba(255,255,255,.35) 5px,transparent 6px);background-size:30px 30px}
 .kb-card.no-shine::before{animation:none;opacity:0}
 
 /* カスタマイズパネル */
@@ -244,3 +246,29 @@ body.dark .card{box-shadow:0 30px 70px rgba(0,0,0,.75),0 0 0 1px rgba(125,211,25
 .kb-custom input[type="file"]{width:100%;min-height:50px;padding:11px 14px;border-radius:13px;border:2px dashed var(--input-border);
   background:var(--input-bg);color:var(--text-muted);font:inherit;font-size:14px;font-weight:700;cursor:pointer}
 .kb-card{text-shadow:0 1px 8px rgba(0,0,0,.35)}
+
+/* ===== カード設定画面 ===== */
+.kb-settings{position:fixed;z-index:100;left:50%;top:50%;transform:translate(-50%,-50%);
+  width:min(440px,94vw);max-height:90vh;overflow-y:auto;margin:0;padding:22px;
+  border-radius:24px;background:var(--card-bg);backdrop-filter:blur(20px) saturate(1.4);
+  border:1px solid rgba(255,255,255,.5);
+  box-shadow:0 0 0 100vmax rgba(2,10,40,.55),0 30px 70px rgba(0,0,0,.5)}
+.kb-settings.open{display:block;animation:kbSettingsIn .35s cubic-bezier(.2,.9,.3,1.25) both}
+@keyframes kbSettingsIn{from{opacity:0;transform:translate(-50%,-46%) scale(.96)}to{opacity:1;transform:translate(-50%,-50%) scale(1)}}
+.kb-settings-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:6px}
+.kb-settings-head h2{font-size:20px;font-weight:800;color:var(--text)}
+.kb-close{width:44px;height:44px;border-radius:50%;border:2px solid var(--input-border);background:var(--toggle-bg);
+  color:var(--toggle-text);font-size:17px;font-weight:800;cursor:pointer;transition:.18s}
+.kb-close:hover{transform:rotate(90deg) scale(1.06)}
+.kb-close:active{transform:scale(.92)}
+.kb-themes{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.kb-theme{display:flex;flex-direction:column;align-items:stretch;gap:8px;padding:12px;border-radius:16px;cursor:pointer;
+  border:2px solid var(--history-border);background:var(--history-bg);color:var(--text);
+  font:inherit;font-size:13.5px;font-weight:800;text-align:left;transition:.18s}
+.kb-theme:hover{transform:translateY(-2px);box-shadow:var(--glow)}
+.kb-theme:active{transform:scale(.97)}
+.kb-theme.selected{border-color:var(--accent);box-shadow:0 0 0 3px rgba(56,189,248,.35),var(--glow)}
+.kb-theme-card{display:block;height:52px;border-radius:11px;position:relative;overflow:hidden;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.55),0 8px 18px rgba(0,0,0,.25)}
+.kb-theme-card::after{content:"•••• 2026";position:absolute;left:10px;bottom:7px;color:#fff;
+  font-size:10px;font-weight:700;letter-spacing:.14em;text-shadow:0 1px 6px rgba(0,0,0,.4)}
