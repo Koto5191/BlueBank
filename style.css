@@ -1,477 +1,164 @@
-/* ================================
-   KotokiBank — style.css
-================================ */
+/* ================================================
+   KotokiBank — style.css  (cool edition)
+   HTMLはそのまま、style.cssを置き換えるだけでOK
+   effects.js を足すと波紋・傾き・キラキラも付きます
+================================================ */
 
-/* ---------- CSS変数（ライトモード） ---------- */
-:root {
-  --bg: #f0f4ff;
-  --card-bg: #ffffff;
-  --text: #1a1f36;
-  --text-muted: #6b7280;
-  --accent: #2563eb;
-  --accent-light: #dbeafe;
-  --deposit-bg: #2563eb;
-  --deposit-text: #ffffff;
-  --withdraw-bg: #f1f5f9;
-  --withdraw-text: #374151;
-  --withdraw-border: #e2e8f0;
-  --input-bg: #f8fafc;
-  --input-border: #cbd5e1;
-  --history-bg: #f8fafc;
-  --history-border: #e2e8f0;
-  --toggle-bg: #e2e8f0;
-  --toggle-text: #374151;
-  --radius-sm: 10px;
-  --card-border: #dbeafe;
-  --subtext: #6b7280;
+:root{
+  --bg1:#00c2ff; --bg2:#2563eb; --bg3:#7c3aed;
+  --card-bg:rgba(255,255,255,.88);
+  --text:#101828; --text-muted:#667085; --subtext:#667085;
+  --accent:#2563eb; --accent2:#06b6d4; --accent-light:#dbeafe;
+  --deposit-bg:linear-gradient(135deg,#06b6d4,#2563eb 55%,#7c3aed);
+  --withdraw-bg:rgba(255,255,255,.75); --withdraw-text:#1d2939; --withdraw-border:rgba(37,99,235,.25);
+  --input-bg:rgba(248,250,252,.9); --input-border:#c7d7f5;
+  --history-bg:rgba(248,250,252,.85); --history-border:#e2e8f0;
+  --toggle-bg:rgba(37,99,235,.10); --toggle-text:#1d4ed8;
+  --card-border:#dbeafe; --radius-sm:14px;
+  --shadow:0 24px 60px rgba(8,47,120,.35),0 4px 16px rgba(8,47,120,.18);
+  --glow:0 10px 28px rgba(37,99,235,.45);
 }
-
-/* ---------- CSS変数（ダークモード） ---------- */
-body.dark {
-  --bg: #0f1117;
-  --card-bg: #1a1f2e;
-  --text: #f1f5f9;
-  --text-muted: #94a3b8;
-  --accent: #3b82f6;
-  --accent-light: #1e3a5f;
-  --deposit-bg: #2563eb;
-  --deposit-text: #ffffff;
-  --withdraw-bg: #252d3d;
-  --withdraw-text: #cbd5e1;
-  --withdraw-border: #334155;
-  --input-bg: #252d3d;
-  --input-border: #334155;
-  --history-bg: #252d3d;
-  --history-border: #334155;
-  --toggle-bg: #252d3d;
-  --toggle-text: #94a3b8;
-  --card-border: #334155;
-  --subtext: #94a3b8;
-  background-color: #1e3a5f;
-  background-image: repeating-linear-gradient(
-    45deg,
-    transparent,
-    transparent 20px,
-    rgba(255, 255, 255, 0.15) 20px,
-    rgba(255, 255, 255, 0.15) 40px
-  );
+body.dark{
+  --bg1:#020617; --bg2:#0b1e4b; --bg3:#3b0764;
+  --card-bg:rgba(15,23,42,.82);
+  --text:#f1f5f9; --text-muted:#94a3b8; --subtext:#94a3b8;
+  --accent:#38bdf8; --accent2:#818cf8; --accent-light:#1e3a5f;
+  --withdraw-bg:rgba(30,41,59,.8); --withdraw-text:#e2e8f0; --withdraw-border:rgba(148,163,184,.3);
+  --input-bg:rgba(30,41,59,.85); --input-border:#334155;
+  --history-bg:rgba(30,41,59,.75); --history-border:#334155;
+  --toggle-bg:rgba(56,189,248,.14); --toggle-text:#7dd3fc;
+  --card-border:#1e3a5f;
+  --shadow:0 24px 60px rgba(0,0,0,.65),0 0 0 1px rgba(56,189,248,.15),0 0 42px rgba(37,99,235,.25);
+  --glow:0 10px 30px rgba(56,189,248,.4);
 }
-
-/* ---------- リセット ---------- */
-*, *::before, *::after {
-  box-sizing: border-box;
-  margin: 0;
-  padding: 0;
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html{-webkit-tap-highlight-color:transparent}
+body{
+  min-height:100vh;padding:28px 16px 40px;display:flex;justify-content:center;align-items:flex-start;
+  font-family:'Hiragino Sans','Hiragino Kaku Gothic ProN','Noto Sans JP',system-ui,sans-serif;color:var(--text);
+  background:linear-gradient(130deg,var(--bg1),var(--bg2) 45%,var(--bg3));
+  background-size:220% 220%;animation:aurora 14s ease-in-out infinite alternate;
+  transition:color .3s;overflow-x:hidden;
 }
+@keyframes aurora{from{background-position:0% 40%}to{background-position:100% 60%}}
+/* 浮かぶ光の玉 */
+body::before,body::after{content:"";position:fixed;border-radius:50%;filter:blur(50px);pointer-events:none;opacity:.55;z-index:0}
+body::before{width:340px;height:340px;background:#22d3ee;top:-110px;left:-90px;animation:float1 11s ease-in-out infinite alternate}
+body::after{width:300px;height:300px;background:#a78bfa;bottom:-120px;right:-80px;animation:float2 13s ease-in-out infinite alternate}
+@keyframes float1{to{transform:translate(70px,50px) scale(1.15)}}
+@keyframes float2{to{transform:translate(-60px,-45px) scale(1.1)}}
 
-/* ---------- ページ全体 ---------- */
-body {
-  background-color: #00bcd4;
-  background-image: repeating-linear-gradient(
-    45deg,
-    transparent,
-    transparent 20px,
-    rgba(0, 0, 0, 0.15) 20px,
-    rgba(0, 0, 0, 0.15) 40px
-  );
-  color: var(--text);
-  font-family: 'Hiragino Sans', 'Hiragino Kaku Gothic ProN', 'Noto Sans JP', sans-serif;
-  min-height: 100vh;
-  padding: 24px 16px;
-  display: flex;
-  justify-content: center;
-  align-items: flex-start;
-  transition: background-color 0.3s, color 0.3s;
+.card{
+  position:relative;z-index:1;width:100%;max-width:440px;padding:30px 24px 34px;border-radius:28px;
+  background:var(--card-bg);backdrop-filter:blur(18px) saturate(1.4);-webkit-backdrop-filter:blur(18px) saturate(1.4);
+  border:1px solid rgba(255,255,255,.45);box-shadow:var(--shadow);
+  animation:cardIn .65s cubic-bezier(.2,.9,.25,1.2) both;transition:background .3s;
 }
+@keyframes cardIn{from{opacity:0;transform:translateY(26px) scale(.97)}to{opacity:1;transform:none}}
+/* カード上部の光るライン */
+.card::before{content:"";position:absolute;inset:0 0 auto;height:5px;border-radius:28px 28px 0 0;
+  background:linear-gradient(90deg,#22d3ee,#2563eb,#a855f7,#22d3ee);background-size:220% 100%;animation:aurora 5s linear infinite}
 
-/* ---------- カード ---------- */
-.card {
-  background: var(--card-bg);
-  padding: 28px 24px 32px;
-  width: 100%;
-  max-width: 420px;
-  min-height: auto;
-  border-radius: 20px;
-  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.15);
-  position: relative;
-  transition: background 0.3s;
+.card h1{font-size:25px;font-weight:800;letter-spacing:-.5px;margin-bottom:4px;
+  background:linear-gradient(90deg,var(--accent),var(--accent2),#a855f7);-webkit-background-clip:text;background-clip:text;color:transparent}
+.theme-toggle{position:absolute;top:24px;right:20px;min-height:42px;padding:8px 16px;border:1px solid var(--card-border);
+  border-radius:999px;background:var(--toggle-bg);color:var(--toggle-text);font:inherit;font-size:13px;font-weight:700;cursor:pointer;transition:.2s}
+.theme-toggle:hover{transform:translateY(-1px);box-shadow:var(--glow)}
+.theme-toggle:active{transform:scale(.95)}
+
+/* カードイラスト */
+.card-illust-wrap{display:flex;align-items:center;justify-content:center;gap:10px;margin:18px 0 22px;perspective:800px}
+.card-illust{width:100%;max-width:310px;height:172px;object-fit:cover;border-radius:20px;background:#dbeafe;
+  box-shadow:0 18px 38px rgba(37,99,235,.4),inset 0 0 0 1px rgba(255,255,255,.5);
+  transition:transform .35s ease,box-shadow .35s ease;will-change:transform}
+.card-illust:hover{box-shadow:0 24px 48px rgba(124,58,237,.5)}
+.illust-arrow{flex-shrink:0;width:46px;height:46px;border:1px solid var(--card-border);border-radius:50%;
+  background:var(--toggle-bg);color:var(--toggle-text);font-size:24px;line-height:1;cursor:pointer;transition:.18s}
+.illust-arrow:hover{transform:scale(1.1);box-shadow:var(--glow)}
+.illust-arrow:active{transform:scale(.92)}
+
+/* タブ：大きく押しやすく */
+.tabs{display:flex;gap:8px;margin-bottom:18px;padding:6px;border-radius:18px;background:var(--toggle-bg)}
+.tab{flex:1;min-height:52px;padding:12px 6px;border:none;border-radius:13px;background:transparent;color:var(--subtext);
+  font:inherit;font-size:15px;font-weight:800;cursor:pointer;transition:.22s}
+.tab:hover:not(.active){color:var(--accent);transform:translateY(-1px)}
+.tab.active{color:#fff;background:linear-gradient(135deg,#06b6d4,#2563eb 60%,#7c3aed);box-shadow:var(--glow);transform:translateY(-1px)}
+.tab:active{transform:scale(.96)}
+
+.balance-label{font-size:13px;font-weight:700;letter-spacing:.06em;color:var(--text-muted);margin:10px 0 2px}
+.balance{font-size:44px;font-weight:800;letter-spacing:-1.5px;line-height:1.08;margin-bottom:4px;
+  background:linear-gradient(90deg,var(--text),var(--accent));-webkit-background-clip:text;background-clip:text;color:transparent}
+.balance.pop{animation:pop .45s cubic-bezier(.2,.9,.3,1.6)}
+@keyframes pop{0%{transform:scale(1)}45%{transform:scale(1.09)}100%{transform:scale(1)}}
+#next-goal,#next-goal-normal{display:inline-block;font-size:12.5px;font-weight:700;color:var(--accent);
+  background:var(--accent-light);padding:5px 12px;border-radius:999px;margin-bottom:18px}
+
+input[type="number"],input[type="password"]{width:100%;min-height:58px;margin:8px 0 14px;padding:14px 16px;
+  background:var(--input-bg);border:2px solid var(--input-border);border-radius:16px;color:var(--text);
+  font:inherit;font-size:19px;font-weight:700;outline:none;transition:.2s}
+input:focus{border-color:var(--accent);box-shadow:0 0 0 4px rgba(56,189,248,.25),var(--glow);transform:translateY(-1px)}
+input::placeholder{color:var(--text-muted);font-weight:500;font-size:15px}
+input[type="password"]{text-align:center;letter-spacing:6px}
+input[type="password"]::placeholder{letter-spacing:0}
+
+/* ボタン：大きく・光って・押した感触 */
+.deposit,.withdraw{position:relative;overflow:hidden;display:inline-block;width:calc(50% - 6px);min-height:60px;
+  padding:15px 0;border-radius:17px;font:inherit;font-size:17px;font-weight:800;letter-spacing:.04em;cursor:pointer;
+  transition:transform .15s,box-shadow .2s,filter .2s;touch-action:manipulation}
+.deposit{margin-right:12px;border:none;color:#fff;background:var(--deposit-bg);background-size:180% 180%;box-shadow:var(--glow)}
+.withdraw{background:var(--withdraw-bg);color:var(--withdraw-text);border:2px solid var(--withdraw-border)}
+/* 光がスーッと横切る */
+.deposit::after,.unlock-btn::after{content:"";position:absolute;top:0;left:-80%;width:55%;height:100%;
+  background:linear-gradient(105deg,transparent,rgba(255,255,255,.55),transparent);transform:skewX(-20deg);transition:left .55s ease}
+.deposit:hover::after,.unlock-btn:hover::after{left:125%}
+.deposit:hover,.withdraw:hover{transform:translateY(-2px);filter:brightness(1.07)}
+.withdraw:hover{box-shadow:0 12px 26px rgba(37,99,235,.22);border-color:var(--accent)}
+.deposit:active,.withdraw:active{transform:translateY(1px) scale(.965);box-shadow:0 4px 12px rgba(37,99,235,.3)}
+button:focus-visible,input:focus-visible{outline:3px solid rgba(56,189,248,.7);outline-offset:2px}
+/* effects.js の波紋 */
+.ripple{position:absolute;border-radius:50%;background:rgba(255,255,255,.55);transform:scale(0);pointer-events:none;animation:ripple .6s ease-out forwards}
+@keyframes ripple{to{transform:scale(3.2);opacity:0}}
+.sparkle{position:fixed;z-index:50;pointer-events:none;font-size:20px;animation:sparkle .9s ease-out forwards}
+@keyframes sparkle{to{transform:translate(var(--dx),var(--dy)) rotate(160deg) scale(.4);opacity:0}}
+
+.card h3{font-size:15px;font-weight:800;margin:24px 0 10px}
+.history-list{list-style:none;display:flex;flex-direction:column;gap:7px;max-height:230px;overflow-y:auto;padding-right:2px}
+.history-list::-webkit-scrollbar{width:4px}
+.history-list::-webkit-scrollbar-thumb{background:var(--input-border);border-radius:4px}
+.history-list li{background:var(--history-bg);border:1px solid var(--history-border);border-left:4px solid var(--accent2);
+  border-radius:12px;padding:11px 14px;font-size:13.5px;color:var(--text-muted);transition:.2s}
+.history-list li:hover{transform:translateX(3px);border-left-color:#a855f7}
+.history-list li:first-child{animation:slideIn .35s cubic-bezier(.2,.9,.3,1.3)}
+@keyframes slideIn{from{opacity:0;transform:translateY(-10px) scale(.98)}to{opacity:1;transform:none}}
+
+/* ロック画面 */
+#lock-screen{text-align:center;padding:22px 0;animation:cardIn .4s ease both}
+.lock-icon{font-size:54px;margin:18px 0 8px;animation:bob 2.2s ease-in-out infinite;filter:drop-shadow(0 10px 18px rgba(37,99,235,.45))}
+@keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-7px)}}
+.lock-text{font-size:15px;font-weight:800;color:var(--text-muted);margin-bottom:16px}
+#password-error{font-size:13px;font-weight:700;color:#ef4444;margin-bottom:8px;min-height:20px}
+.shake{animation:shake .4s ease}
+@keyframes shake{0%,100%{transform:translateX(0)}25%{transform:translateX(-8px)}75%{transform:translateX(8px)}}
+.unlock-btn{position:relative;overflow:hidden;width:100%;min-height:60px;margin-top:4px;padding:15px 0;border:none;border-radius:17px;
+  background:var(--deposit-bg);color:#fff;font:inherit;font-size:16px;font-weight:800;cursor:pointer;box-shadow:var(--glow);transition:.18s}
+.unlock-btn:hover{transform:translateY(-2px);filter:brightness(1.08)}
+.unlock-btn:active{transform:scale(.97)}
+.cancel-btn{width:100%;min-height:54px;margin-top:10px;padding:13px 0;border:2px solid var(--input-border);border-radius:17px;
+  background:transparent;color:var(--text-muted);font:inherit;font-size:15px;font-weight:700;cursor:pointer;transition:.18s}
+.cancel-btn:hover{border-color:var(--accent);color:var(--accent)}
+.cancel-btn:active{transform:scale(.97)}
+
+/* Koto口座 */
+.koto-section{margin-bottom:8px}
+.koto-divider{border:none;height:2px;margin:22px 0;border-radius:2px;
+  background:linear-gradient(90deg,transparent,var(--accent2),#a855f7,transparent)}
+.loan-balance{font-size:38px;font-weight:800;letter-spacing:-1px;margin-bottom:4px;color:#f59e0b;
+  text-shadow:0 6px 24px rgba(245,158,11,.4)}
+
+@media (max-width:420px){
+  body{padding:16px 10px 28px}.card{padding:26px 18px 30px;border-radius:24px}
+  .balance{font-size:38px}.deposit,.withdraw{min-height:62px;font-size:16px}
 }
-
-/* ---------- タイトル ---------- */
-.card h1 {
-  font-size: 22px;
-  font-weight: 700;
-  letter-spacing: -0.5px;
-  color: var(--text);
-  margin-bottom: 4px;
-}
-
-/* ---------- テーマ切替ボタン ---------- */
-.theme-toggle {
-  position: absolute;
-  top: 24px;
-  right: 20px;
-  background: var(--toggle-bg);
-  color: var(--toggle-text);
-  border: none;
-  border-radius: 20px;
-  padding: 6px 14px;
-  font-size: 13px;
-  cursor: pointer;
-  transition: 0.2s;
-  font-family: inherit;
-}
-
-.theme-toggle:hover {
-  opacity: 0.8;
-}
-
-/* ---------- カードイラスト ---------- */
-.card-illust-wrap {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 10px;
-  margin: 16px 0 20px;
-}
-
-.card-illust {
-  width: 100%;
-  max-width: 300px;
-  height: 160px;
-  object-fit: cover;
-  border-radius: 14px;
-  box-shadow: 0 4px 16px rgba(37, 99, 235, 0.18);
-  transition: 0.3s;
-  background-color: #dbeafe;
-  background-image: repeating-linear-gradient(
-    45deg,
-    transparent,
-    transparent 10px,
-    rgba(37, 99, 235, 0.15) 10px,
-    rgba(37, 99, 235, 0.15) 20px
-  );
-}
-
-.illust-arrow {
-  background: var(--toggle-bg);
-  color: var(--toggle-text);
-  border: none;
-  border-radius: 50%;
-  width: 34px;
-  height: 34px;
-  font-size: 20px;
-  cursor: pointer;
-  transition: 0.2s;
-  margin: 0;
-  padding: 0;
-  line-height: 34px;
-  text-align: center;
-  flex-shrink: 0;
-}
-
-.illust-arrow:hover {
-  opacity: 0.8;
-  transform: scale(1.1);
-}
-
-/* ---------- タブ ---------- */
-.tabs {
-  display: flex;
-  gap: 8px;
-  justify-content: center;
-  margin-bottom: 16px;
-}
-
-.tab {
-  flex: 1;
-  padding: 10px;
-  border: 2px solid var(--card-border);
-  border-radius: 12px;
-  background: transparent;
-  color: var(--subtext);
-  font-size: 14px;
-  font-weight: bold;
-  cursor: pointer;
-  transition: 0.2s;
-  width: auto;
-  margin: 0;
-  font-family: inherit;
-}
-
-.tab.active {
-  background: linear-gradient(135deg, #2563eb, #1d4ed8);
-  color: white;
-  border-color: transparent;
-  box-shadow: 0 4px 12px rgba(37, 99, 235, 0.3);
-}
-
-.tab:hover:not(.active) {
-  border-color: #3b82f6;
-  color: var(--accent);
-}
-
-/* ---------- 残高ラベル ---------- */
-.balance-label {
-  font-size: 13px;
-  color: var(--text-muted);
-  margin-bottom: 2px;
-  margin-top: 8px;
-}
-
-/* ---------- 残高 ---------- */
-.balance {
-  font-size: 36px;
-  font-weight: 700;
-  color: var(--text);
-  letter-spacing: -1px;
-  line-height: 1.1;
-  margin-bottom: 4px;
-}
-
-.balance.pop {
-  animation: pop 0.25s ease;
-}
-
-@keyframes pop {
-  0%   { transform: scale(1); }
-  50%  { transform: scale(1.06); }
-  100% { transform: scale(1); }
-}
-
-#next-goal,
-#next-goal-normal {
-  font-size: 12px;
-  color: var(--accent);
-  margin-bottom: 16px;
-  font-weight: 500;
-}
-
-/* ---------- 入力 ---------- */
-input[type="number"] {
-  width: 100%;
-  background: var(--input-bg);
-  border: 1.5px solid var(--input-border);
-  border-radius: var(--radius-sm);
-  padding: 11px 14px;
-  font-size: 16px;
-  color: var(--text);
-  outline: none;
-  transition: border-color 0.2s;
-  font-family: inherit;
-  margin-bottom: 12px;
-  margin-top: 8px;
-}
-
-input[type="number"]:focus {
-  border-color: var(--accent);
-}
-
-input[type="number"]::placeholder {
-  color: var(--text-muted);
-}
-
-/* ---------- 入金・出金ボタン ---------- */
-.deposit,
-.withdraw {
-  display: inline-block;
-  padding: 11px 0;
-  width: calc(50% - 5px);
-  border-radius: var(--radius-sm);
-  font-size: 15px;
-  font-weight: 600;
-  cursor: pointer;
-  border: none;
-  transition: 0.18s;
-  font-family: inherit;
-  margin: 0;
-}
-
-.deposit {
-  background: var(--deposit-bg);
-  color: var(--deposit-text);
-  margin-right: 10px;
-}
-
-.deposit:hover {
-  filter: brightness(1.1);
-  transform: translateY(-1px);
-}
-
-.deposit:active {
-  transform: translateY(0);
-}
-
-.withdraw {
-  background: var(--withdraw-bg);
-  color: var(--withdraw-text);
-  border: 1.5px solid var(--withdraw-border);
-}
-
-.withdraw:hover {
-  filter: brightness(0.97);
-  transform: translateY(-1px);
-}
-
-.withdraw:active {
-  transform: translateY(0);
-}
-
-/* ---------- 履歴 ---------- */
-.card h3 {
-  font-size: 15px;
-  font-weight: 600;
-  color: var(--text);
-  margin: 20px 0 10px;
-}
-
-.history-list {
-  list-style: none;
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-  max-height: 220px;
-  overflow-y: auto;
-  padding-right: 2px;
-  padding-left: 0;
-}
-
-.history-list::-webkit-scrollbar {
-  width: 4px;
-}
-
-.history-list::-webkit-scrollbar-track {
-  background: transparent;
-}
-
-.history-list::-webkit-scrollbar-thumb {
-  background: var(--input-border);
-  border-radius: 4px;
-}
-
-.history-list li {
-  background: var(--history-bg);
-  border: 1px solid var(--history-border);
-  border-radius: var(--radius-sm);
-  padding: 9px 13px;
-  font-size: 13px;
-  color: var(--text-muted);
-  transition: background 0.2s;
-}
-
-.history-list li:first-child {
-  animation: slideIn 0.2s ease;
-}
-
-@keyframes slideIn {
-  from { opacity: 0; transform: translateY(-6px); }
-  to   { opacity: 1; transform: translateY(0); }
-}
-
-/* ---------- ロック画面 ---------- */
-#lock-screen {
-  text-align: center;
-  padding: 20px 0;
-}
-
-.lock-icon {
-  font-size: 48px;
-  margin: 20px 0 8px;
-}
-
-.lock-text {
-  font-size: 15px;
-  color: var(--text-muted);
-  margin-bottom: 16px;
-  font-weight: 600;
-}
-
-input[type="password"] {
-  width: 100%;
-  background: var(--input-bg);
-  border: 1.5px solid var(--input-border);
-  border-radius: var(--radius-sm);
-  padding: 11px 14px;
-  font-size: 16px;
-  color: var(--text);
-  outline: none;
-  transition: border-color 0.2s;
-  font-family: inherit;
-  margin-bottom: 8px;
-  text-align: center;
-  letter-spacing: 4px;
-}
-
-input[type="password"]:focus {
-  border-color: var(--accent);
-}
-
-input[type="password"]::placeholder {
-  letter-spacing: 0;
-  color: var(--text-muted);
-}
-
-#password-error {
-  font-size: 13px;
-  color: #ef4444;
-  margin-bottom: 8px;
-  min-height: 20px;
-}
-
-.unlock-btn {
-  background: var(--deposit-bg);
-  color: white;
-  width: 100%;
-  padding: 11px 0;
-  border-radius: var(--radius-sm);
-  font-size: 15px;
-  font-weight: 600;
-  border: none;
-  cursor: pointer;
-  transition: 0.18s;
-  font-family: inherit;
-  margin-top: 4px;
-}
-
-.unlock-btn:hover {
-  filter: brightness(1.1);
-  transform: translateY(-1px);
-}
-
-.cancel-btn {
-  background: transparent;
-  color: var(--text-muted);
-  border: 1.5px solid var(--input-border);
-  width: 100%;
-  padding: 11px 0;
-  border-radius: var(--radius-sm);
-  font-size: 15px;
-  font-weight: 600;
-  cursor: pointer;
-  transition: 0.18s;
-  font-family: inherit;
-  margin-top: 8px;
-}
-
-.cancel-btn:hover {
-  opacity: 0.8;
-}
-
-/* ---------- Koto口座 ---------- */
-.koto-section {
-  margin-bottom: 8px;
-}
-
-.koto-divider {
-  border: none;
-  border-top: 1.5px solid var(--history-border);
-  margin: 20px 0;
-}
-
-.loan-balance {
-  font-size: 32px;
-  font-weight: 700;
-  color: #f59e0b;
-  letter-spacing: -1px;
-  margin-bottom: 4px;
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
 }
